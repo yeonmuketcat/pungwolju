@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>풍월주 · 사담의 바느질</title>
+<meta name="claude:search" content="뮤지컬 풍월주를 바탕으로 한 팬메이드 도트 탑다운 스토리 게임입니다. 주인공 사담이 되어 신라의 운루를 돌아다니며 인물들에게 말을 걸고, 계단과 단이 있는 무대 세트 위에서 궁곰과 주령구 놀이를 하며 열에게 몰래 선물할 옷의 재료 세 가지를 모으고, 사라진 열을 찾습니다. 푸른 밤 무대와 둥근 창, 등불이 있는 고전 도트 RPG 분위기이며 플레이 시간은 약 5분입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<style>
+:root{color-scheme:dark;--bg:#0d0b2a;--fg:#f1ecff;--panel:#1b1850;--line:#8f8ff0;--gold:#ffcf6a;--rose:#ff8fae;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#e9e5ff;--fg:#1b1850;--panel:#fffaf2;--line:#1b1850}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;-webkit-touch-callout:none;background:var(--bg);color:var(--fg);font-family:Galmuri11,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center}
+h1{margin:0;letter-spacing:.02em;font-family:Galmuri14,Galmuri11,"Malgun Gothic",sans-serif;font-weight:400;font-size:clamp(30px,7vw,42px);line-height:1.05;color:var(--gold)}
+:root[data-theme=light] h1{color:#6a2a8a}
+.sub{margin:4px 0 0;font-size:13px;opacity:.75}
+#screen{position:relative;width:100%;max-width:600px;aspect-ratio:3/2;border:4px solid var(--line);box-shadow:6px 6px 0 #000;background:#000}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#hud{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);background:var(--panel);color:var(--fg);border:3px solid var(--line);padding:3px 8px;font-size:13px;line-height:1.4}
+#hud span{display:block}#hudB{font-size:11px;color:var(--gold)}
+#opts{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+#opts button{font:inherit;font-size:14px;text-align:left;background:#eee8ff;color:#1b1850;border:2px solid #1b1850;padding:6px 8px;min-height:38px;cursor:pointer}
+#opts .sel{background:var(--gold)}#opts .sel::before{content:'▶ '}
+#mini{position:absolute;inset:0;background:rgba(8,6,30,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;cursor:pointer}
+#cut{position:absolute;inset:0;background:rgba(8,6,30,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center}
+#cut p{margin:0;font-size:15px;color:var(--gold)}#cut small{font-size:12px;color:#cfd6ff}
+#cutSeq{font-size:clamp(26px,8vw,40px);letter-spacing:.2em;background:#fffaf2;color:#1b1850;border:3px solid #fff;box-shadow:3px 3px 0 #000;padding:4px 14px}
+#mini p{margin:0;font-size:15px;color:var(--gold)}#mini small{font-size:12px;color:#cfd6ff}
+#bar{position:relative;width:70%;height:22px;background:#fffaf2;border:3px solid #fff;box-shadow:3px 3px 0 #000}
+#zone{position:absolute;top:0;bottom:0;background:#2a3f8f}
+#mk{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:#ff8fae;box-shadow:0 0 0 1px #000}
+#dlg{position:absolute;left:2%;right:2%;bottom:3%;background:#fffaf2;color:#1b1850;border:3px solid #1b1850;box-shadow:0 0 0 3px #fffaf2;padding:12px 12px 8px;min-height:4.6em;font-size:clamp(13px,3.4vw,16px);line-height:1.55;cursor:pointer}
+#who{position:absolute;top:-15px;left:10px;background:var(--gold);color:#1b1850;border:3px solid #1b1850;padding:0 8px;font-size:13px}
+#who:empty{display:none}
+#who.sadam{background:#cfd6ff}
+#nxt{position:absolute;right:10px;bottom:4px;animation:bl .8s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#fff;padding:16px}
+#title{background:rgba(13,11,42,.72)}
+.ov h2{margin:0;font-family:Galmuri14,Galmuri11,"Malgun Gothic",sans-serif;font-size:clamp(34px,10vw,58px);font-weight:400;line-height:1;color:var(--gold);text-shadow:3px 3px 0 #6a2a8a}
+.ov small{font-size:13px;color:#cfd6ff}
+.ov p{margin:0;font-size:clamp(13px,3.4vw,15px);line-height:1.7;text-shadow:2px 2px 0 #0d0b2a}
+#end{background:transparent}
+#title{overflow-y:auto;gap:8px;justify-content:safe center}
+.how{display:flex;flex-direction:column;gap:3px;max-width:440px;background:rgba(255,250,242,.1);border:2px solid #cfd6ff;padding:8px 12px;font-size:12px;line-height:1.5;text-align:left}
+.how b{color:var(--gold);font-weight:400;font-size:13px}
+.how i{font-style:normal;color:var(--gold);margin-right:6px}
+@media (max-width:520px){#title small,#title .story{display:none}#title h2{font-size:28px}#title .go{padding:6px 18px;min-height:40px}}
+@media (pointer:coarse){.how .pc{display:none}}
+@media (hover:hover) and (pointer:fine){.how .mo{display:none}}
+#title{background:rgba(13,11,42,.88)}
+.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#card{position:absolute;top:10%;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:Galmuri14,Galmuri11,"Malgun Gothic",sans-serif;font-size:clamp(18px,5vw,26px);color:var(--gold);background:rgba(13,11,42,.8);border:2px solid var(--gold);padding:4px 16px;opacity:0;transition:opacity .4s;pointer-events:none}
+#card small{display:block;font-family:Galmuri11,sans-serif;font-size:11px;color:#cfd6ff;text-align:center}
+#card.on{opacity:1}
+.go{font:inherit;font-size:15px;background:var(--gold);color:#1b1850;border:3px solid #fff;padding:10px 22px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 #000}
+.go{text-decoration:none;display:inline-flex;align-items:center}.ghost{background:transparent;color:#fff}
+.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.go:focus-visible{outline:3px dashed var(--rose);outline-offset:3px}
+</style>
+<header>
+  <h1>풍월주 · 사담의 바느질</h1>
+  <p class="sub">뮤지컬 〈풍월주〉 팬메이드 도트 게임</p>
+</header>
+<div id="screen">
+  <canvas id="c" width="240" height="160"></canvas>
+  <div id="hud" hidden><span id="hudA"></span><span id="hudB"></span></div>
+  <div id="card"><small>♪ 넘버</small><span id="cardT"></span></div>
+  <div id="dlg" hidden><div id="who"></div><div id="txt"></div><div id="opts" hidden></div><span id="nxt">▼</span></div>
+  <div id="cut" class="mini" hidden><p id="cutT"></p><div id="cutSeq"></div><small>방향키 (모바일은 방향 패드) · 다섯 번</small></div>
+  <div id="mini" hidden><p id="miniT"></p><div id="bar"><i id="zone"></i><b id="mk"></b></div><small>바늘이 쪽빛 칸에 올 때 스페이스 (모바일은 A 또는 화면 탭) · 다섯 땀</small></div>
+  <div id="title" class="ov">
+    <small>바람과 달의 주인</small>
+    <h2>풍월주</h2>
+    <p class="story">아무도 모르게, 열에게 선물할 옷 한 벌을 지어 보자.<br>치수를 몰래 재고, 재료를 모으고, 한 땀씩 꿰매자.</p>
+    <div class="how">
+      <b>게임 방법</b>
+      <span class="pc"><i>컴퓨터</i> 방향키로 이동 · 스페이스로 말 걸기, 대사 넘기기, 고르기</span>
+      <span class="mo"><i>모바일</i> 방향 패드로 이동 · A 버튼이나 화면 터치로 말 걸기, 대사 넘기기, 고르기</span>
+      <span>왼쪽 위에 지금 할 일이 나와요. 부인들은 피해 다니세요.</span>
+    </div>
+    <button class="go" id="start">막을 올리다</button>
+  </div>
+  <div id="end" class="ov" hidden>
+    <h2>- 막 -</h2>
+    <p>사담이 지은 옷은 어떤 <b>앞날</b>로 이어질까요?<br>그 밤의 이야기는 무대 위에서.</p>
+    <small>2026.12.09 – 2027.03.01 · 대학로 플러스씨어터</small>
+    <div class="links"><a class="go" href="https://ticket.yes24.com/Perf/60967" target="_blank" rel="noopener">YES24 예매</a><a class="go" href="https://www.ticketlink.co.kr/product/66746" target="_blank" rel="noopener">티켓링크 예매</a></div>
+    <button class="go ghost" id="again">처음부터 다시</button>
+  </div>
+</div>
+
+<style>
+#pad{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:600px;touch-action:none;-webkit-touch-callout:none}
+#dp{display:grid;grid-template-columns:repeat(3,var(--pb,58px));grid-template-rows:repeat(3,var(--pb,58px));gap:3px;touch-action:none}
+#pad button.on{background:var(--gold);color:#1b1850}
+#pad button{font:inherit;font-size:18px;background:var(--panel);color:var(--fg);border:3px solid var(--line);padding:0;border-radius:0;touch-action:none}
+#pad button:active{background:var(--gold);color:#1b1850}
+#A{width:78px;height:78px;background:var(--gold)!important;color:#1b1850!important;font-size:22px!important}
+.hint{margin:0;font-size:13px;opacity:.75;text-align:center}
+@media (hover:hover) and (pointer:fine){#pad{display:none}}
+@media (pointer:coarse){body{justify-content:flex-start;gap:10px;padding:10px 10px max(10px,env(safe-area-inset-bottom))}h1{font-size:26px}.sub{display:none}#A{width:84px;height:84px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){header,.hint{display:none}body{justify-content:center;padding:6px}#screen{width:auto;height:calc(100dvh - 16px);max-width:none}#pad{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));max-width:none;padding:0 max(10px,env(safe-area-inset-left));pointer-events:none;--pb:46px}#pad>*{pointer-events:auto}#A{width:70px;height:70px}}
+@media (hover:none){.hint{display:none}}
+</style>
+<div id="pad">
+  <div id="dp">
+    <span></span><button data-d="u" tabindex="-1" aria-label="위">▲</button><span></span>
+    <button data-d="l" tabindex="-1" aria-label="왼쪽">◀</button><span></span><button data-d="r" tabindex="-1" aria-label="오른쪽">▶</button>
+    <span></span><button data-d="d" tabindex="-1" aria-label="아래">▼</button><span></span>
+  </div>
+  <button id="A" tabindex="-1" aria-label="말 걸기">A</button>
+</div>
+<p class="hint">이동: 방향키 · 말 걸기, 다음, 선택: 스페이스</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const C=$('c'),g=C.getContext('2d');
+const T=16,W=15,H=10;
+/* 무대 세트 배치: 왼쪽 계단→왼쪽 2층 단, 가운데 단상→지그재그 계단→오른쪽 집 지붕 2층 단
+   W 무대 벽, u 2층 단, F 2층 아래 면, K 오른쪽 집, s 계단, P 단상, X 바느질 상, J 주령구 상, L 등불, B 대나무 옆막, E 무대 앞 난간 */
+const MAP=[
+ "WWWWWWWWWWWWWWW",
+ "WWWWWWWWWWWWWWW",
+ "WWWWWWWWWWWWWWW",
+ "WWCuWWWWWWuuuuW",
+ "BFss.....ssFKKB",
+ "BL......ss.LKKB",
+ "B....PPPPP....B",
+ "B....PPPPP....B",
+ "BX.........J..B",
+ "EEEEEEEEEEEEEEE"];
+const solid=c=>'WBXDLEFJKC'.includes(c);
+const V={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+const hs=(x,y)=>{let h=Math.imul(x+1,374761393)^Math.imul(y+1,668265263);h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0};
+const r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+
+/* ---------- sprites (8x8, 2px) ---------- */
+/* 포스터 의상 참고 (8x11, 2px). 얼굴은 표정만 단순화 */
+const FACE={d:".skssks.",l:".ksssss.",r:".sssssk.",u:".hhhhhh."};
+const K='#1a1a1a';
+/* 열: 짙은 회색 긴 도포 + 흰 속저고리, 앞머리 있는 검은 머리 */
+const YEOL=["..hhhh..",".hhhhhh.",".hhhhhh.",null,"..ssss..",".oiiiio.","ooiiiioo","soiiiios",".ooiioo.",".oppppo.",".op..po."];
+/* 사담: 갈색 저고리 + 어깨에 걸친 회녹색 긴 천, 일자 앞머리 */
+const SADAM=["..hhhh..",".hhhhhh.",".hhhhhh.",null,"..ssss..",".vbbbbv.","bvbbbbvb","svbbbbvs",".vbbbbv.",".vbbbbv.",".bb..bb."];
+/* 진성: 금빛 문양의 검은 비단 옷, 검은 레이스 높은 깃, 짧은 갈색 머리 */
+const QUEEN=["..hhhhy.",".hhhhhh.","hhhhhhhh",null,"hhsssshh","h.llll.h","..oggo..",".sogyos.","..oyyo..",".oggggo.","ooggggoo","oooooooo"];
+const QFACE={d:"hskssksh",l:"hksssshh",r:"hhssssk h".replace(" ",""),u:"hhhhhhhh"};
+/* 궁곰: 민머리, 회색 긴 도포 + 흰 속저고리, 검은 바지 */
+const GOM=["..hhhh..",".hhhhhh.",".hhhhhh.",null,".ssssss.","ooiiiioo","ooiiiioo","soiiiios","oopppp oo".replace(' ',''),".oppppo.",".op..po."];
+/* 운장: 넘긴 검은 머리, 검은 긴 코트 + 검은 속옷, 짜임 있는 깃 */
+const UNJANG=["..hhhh..",".hhhhhh.",".hssssh.",null,"..ssss..",".ocddco.","oocddcoo","soddddos",".oddddo.",".oddddo.",".od..do."];
+/* 여부인: 버건디 짜임 원피스, 검은 털 깃과 소매, 낮게 묶은 머리 */
+const YEOBU=["..hhhh..",".hhhhhh.",".hssssh.",null,".ffffff.",".rrqrrr.","frrrqrrf","srqrrqrs",".rrrrrr.","rrqrrqrr","rrrrrrrr"];
+/* 진부인: 초록 벨벳 원피스, 표범무늬 소매, 금빛 벨트, 목걸이 */
+const JINBU=["..hhhh..",".hhhhhh.",".hssssh.",null,"..snns..",".gggggg.","lggggggl","mgyyyygm",".gggggg.","gggggggg","gggggggg"];
+const PAL_SADAM={h:'#121218',s:'#f2d0b4',k:K,b:'#7a5a40',v:'#a9ad9c'};
+const YEOL_OLD={h:'#141418',s:'#f2d0b4',k:K,o:'#4a4b53',i:'#f4f2ee',p:'#1c1c22'};
+const npcs=[
+ {id:'yeol',name:'열',x:7,y:6,rows:YEOL,pal:YEOL_OLD},
+ {id:'jinseong',name:'진성여왕',x:3,y:3,rows:QUEEN,faces:QFACE,pal:{h:'#5a3424',s:'#f4d6c0',k:K,o:'#141218',g:'#b98a3c',y:'#f0d27a',l:'#000000'}},
+ {id:'unjang',name:'운장',x:3,y:6,rows:UNJANG,pal:{h:'#0c0c0e',s:'#ecc8a8',k:K,o:'#26262c',d:'#101014',c:'#4a4a54'}},
+ {id:'gunggom',name:'궁곰',x:11,y:7,rows:GOM,pal:{h:'#e2b48e',s:'#efc6a0',k:K,o:'#8c8f96',i:'#f4f2ee',p:'#1c1c22'}},
+ {id:'jin',name:'진부인',x:10,y:8,rows:JINBU,pal:{h:'#141414',s:'#f4d2b8',k:K,g:'#1f6a45',l:'#d2a24e',m:'#5a3a18',y:'#c9a24a',n:'#a07a40'}},
+ {id:'yeo',name:'여부인',x:12,y:8,rows:YEOBU,pal:{h:'#1a1210',s:'#f4d2b8',k:K,r:'#7a2232',q:'#4a1220',f:'#141414'}}
+];
+
+let S,P,yf='d',yt=1500,lastGaze=-1e9;
+function reset(){
+  S={started:0,spool:0,spot:null,cut:null,ruler:0,measure:0,key:0,silk:0,thread:0,nori:0,sewn:0,yeolGone:0,yeolTalk:0,jinseong:0,rumor:0,dizzy:0,mini:null,ending:0,et:0};
+  P={x:7,y:8,dir:'u',mv:null};
+  Object.assign(npcs[0],{x:7,y:6,hidden:false});
+  hud();
+}
+function goal(){
+  if(S.sewn)return '사라진 열을 찾아보자';
+  if(!S.ruler)return '왼쪽 아래 바느질 상을 살펴보자';
+  const t=[];
+  if(S.measure<3)t.push('열 몰래 치수 재기 (등 돌렸을 때!)');
+  if(!S.silk)t.push(S.key?'오른쪽 집 창고에서 비단 고르기':'운장에게 비단 부탁하기');
+  if(!S.thread)t.push(S.spool?'궁곰의 실패 찾기 (반짝이는 곳을 살펴보자)':'궁곰과 주령구 (부인들은 피해서)');
+  else if(!S.nori)t.push('궁곰과 주령구 한 판 더');
+  if(!t.length)return '바느질 상에서 옷 짓기';
+  return t[0]+(t.length>1?' 외 '+(t.length-1)+'개':'');
+}
+function hud(){
+  const o=v=>v?'●':'○';
+  $('hudA').textContent=S.sewn?'◆ 옷 완성!':'치수 '+S.measure+'/3 · 비단'+o(S.silk)+' 실'+o(S.thread)+' 단추'+o(S.nori);
+  $('hudB').textContent=(S.dizzy>0?'어질어질… · ':'')+'▸ '+goal();
+}
+
+/* ---------- dialogue (선택지 포함) ---------- */
+let q=[],qi=0,base='',full='',shown=0,typing=false,cb=null,opts=null,sel=0;
+const dlg=$('dlg'),txt=$('txt'),nxt=$('nxt'),whoEl=$('who'),optEl=$('opts');
+const dlgOpen=()=>!dlg.hidden;
+function show(){
+  const e=q[qi];let w=base;opts=null;
+  if(e&&e.opts){full=e.q;opts=e.opts;w=e.who||''}
+  else if(Array.isArray(e)){w=e[0];full=e[1]}else full=e;
+  whoEl.textContent=w;whoEl.className=w==='사담'?'sadam':'';
+  if(full.startsWith('【주령구】'))rollAt=performance.now();
+  optEl.hidden=true;optEl.textContent='';sel=0;
+  shown=0;typing=true;nxt.style.visibility='hidden';
+}
+function lineDone(){typing=false;shown=full.length;if(opts)drawOpts();else nxt.style.visibility='visible'}
+function drawOpts(){
+  optEl.hidden=false;optEl.textContent='';
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o[0];if(i===sel)b.className='sel';b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();pick(i)});optEl.appendChild(b)});
+}
+function pick(i){const f=opts[i][1];dlg.hidden=true;q=[];opts=null;cb=null;optEl.hidden=true;if(f)f()}
+function say(lines,done,who){q=lines;base=who||'';qi=0;cb=done||null;dlg.hidden=false;show()}
+function advance(){
+  if(typing)return lineDone();
+  if(opts)return pick(sel);
+  qi++;
+  if(qi>=q.length){dlg.hidden=true;q=[];const f=cb;cb=null;if(f)f()}else show();
+}
+function moveSel(d){if(!opts||typing)return false;if(d==='u'||d==='l')sel=(sel+opts.length-1)%opts.length;else sel=(sel+1)%opts.length;drawOpts();return true}
+dlg.addEventListener('pointerdown',e=>{e.preventDefault();advance()});
+
+/* ---------- story ---------- */
+let cardTm=0;
+function card(t){$('cardT').textContent=t;const c=$('card');c.classList.add('on');clearTimeout(cardTm);cardTm=setTimeout(()=>c.classList.remove('on'),2200)}
+const JR=[
+ ['음진대소(飮盡大笑)','잔을 비우고 크게 웃기!',['사담','하, 하하… 하하하!'],['궁곰','웃음소리가 왜 그렇게 슬퍼? 다시!']],
+ ['삼잔일거(三盞一去)','석 잔을 한 번에 비우기!',['사담','…세 잔? 지금?'],['궁곰','에이, 술 앞에서 물러서면 쓰나~']],
+ ['자창자음(自唱自飮)','혼자 노래하고 혼자 마시기!',['사담','(…흥얼흥얼.)'],['궁곰','오~ 사담 목소리 좋은데?']],
+ ['금성작무(禁聲作舞)','소리 없이 춤추기!',['사담','(…말없이 소매를 한 번 휘둘렀다.)'],['궁곰','그게 춤이야? 열이 보면 웃겠다!']],
+ ['중인타비(衆人打鼻)','모두에게 코를 튕기기 당하기!',['궁곰','자, 코 내밀어~ 딱!'],['사담','…아파.']],
+ ['곡비즉진(曲臂則盡)','팔을 엇걸어 잔 비우기!',['궁곰','그럼 나랑! 팔 이리 내!'],['사담','…궁곰, 술 흘렸어.']],
+ ['농면공과(弄面孔過)','얼굴을 간질여도 참기!',['궁곰','간질간질~ 웃으면 진다!'],['사담','(…꾹 참았다.)']],
+ ['임의청가(任意請歌)','아무에게나 노래 청하기!',['사담','…궁곰, 한 곡.'],['궁곰','기다렸다! 에헴, 흠흠~']],
+ ['월경일곡(月鏡一曲)','달을 거울 삼아 한 곡 부르기!',['궁곰','달 밝은 밤에 딱이다!'],['사담','(…달을 올려다보며 짧게 흥얼거렸다.)']],
+ ['공영시과(空詠詩過)','시 한 수 읊기!',['사담','…바람이 지나간 자리에 달만 남았다.'],['궁곰','오, 시인 났네!']],
+ ['양잔즉방(兩盞則放)','두 잔이 나오면 버려도 된다!',['궁곰','에이, 운 좋네!'],['사담','(술잔 두 개를 슬쩍 밀어냈다.)']],
+ ['추물막방(醜物莫放)','더러운 게 묻어도 털지 말기!',['궁곰','(사담 소매에 술을 톡 떨어뜨린다.)'],['사담','…궁곰.']],
+ ['자창괴래만(自唱怪來晩)','스스로 노래 한 자락 하기!',['사담','…노래는 열이 더 잘하는데.'],['궁곰','지금은 네 차례야~']],
+ ['유범공과(有犯空過)','누가 덤벼도 가만히 참기!',['궁곰','(사담 어깨를 콕콕 찌른다.)'],['사담','(…가만히 있었다.)']]
+];
+let rollAt=-1e9;
+const rollFace=()=>JR[Math.random()*JR.length|0];
+const rollLines=f=>['【주령구】 열네 면의 주사위가 데구르르 굴러간다…','▶ '+f[0]+' — '+f[1]];
+function yeolLeaves(){S.yeolGone=1;npcs[0].hidden=true}
+function yeolUpstairs(){Object.assign(npcs[0],{x:11,y:3,hidden:false})}
+function afterGain(){
+  hud();
+}
+function reward(lines,flag,msg){
+  say(lines,()=>{S[flag]=1;hud();say(['◆ '+msg],afterGain)});
+}
+function stepBack(){
+  const bk={u:'d',d:'u',l:'r',r:'l'}[P.dir],nx=P.x+V[bk][0],ny=P.y+V[bk][1];
+  if(!blocked(nx,ny))P.mv={tx:nx,ty:ny,t:0};
+}
+/* 부인들 곁에 다가가면 붙잡혀서 뒷걸음질 */
+const GAZE=[
+ [['사담','(…부인들 쪽이다. 눈 마주치기 전에 돌아가자.)']],
+ ['(사담은 부인들의 시선을 피해 슬그머니 뒷걸음질 쳤다.)'],
+ [['사담','(가까이 가면 또 붙잡힌다. 다른 길로 가자.)']],
+ ['(부인들 쪽에서 웃음소리가 들리자, 사담은 고개를 숙이고 물러났다.)']
+];
+function afterStep(){
+  if(!S.started||S.ending||dlgOpen()||S.mini||S.cut)return;
+  if(!afterStep.bump)return;afterStep.bump=0;
+  const now=performance.now();if(now-lastGaze<1500)return;lastGaze=now;stack=[];
+  if(!S.rumor){S.rumor=1;return say([
+    '(부인들이 부채 너머로 무언가를 소곤거리고 있다.)',
+    ['사담','(…듣지 않은 척하자. 부인들 곁엔 가까이 가지 않는 게 좋다.)']
+  ])}
+  say(GAZE[Math.random()*GAZE.length|0],stepBack);
+}
+function giveThread(extra){
+  say([...extra,
+    ['궁곰','하하! 재밌었다. 약속대로 실 줄게. 쪽빛 실이 어디… 어라?'],
+    ['궁곰','실패가 없네. 아까 흥 돋운다고 춤추다가 어디 굴러갔나 봐.'],
+    ['궁곰','운루 어딘가에 있을 거야. 찾으면 그냥 가져가! 바늘은 여기.'],
+    ['사담','…알았어.']
+  ],()=>{S.spool=1;S.spot=rnd(SPOTS);hud();say(['▸ 운루 어딘가 반짝이는 곳이 있다. 가까이 가서 살펴보자.'])});
+}
+function gunggom(){
+  const look=S.sewn&&S.yeolGone;
+  if(look)return say([['사담','궁곰, 열 못 봤어?'],['궁곰','열? 아까 가운데 계단으로 올라가던데. 꼭대기 단에서 달 보고 있을걸?']]);
+  if(!S.thread&&S.spool)return say([['궁곰','실패 아직 못 찾았어? 내가 춤추던 데가… '+(S.spot[0]<7?'왼쪽':'오른쪽')+' 어디였던 것 같은데.'],['궁곰','반짝이는 게 보이면 그 근처야!']]);
+  card('N7. 주령구 놀이');
+  if(!S.thread){const f=rollFace();return say([
+    ['궁곰','사담아! 부인들께서 주령구를 하고 싶으시다 해서 모시는 중이야. 흥을 돋워 드려야지~'],
+    '(궁곰 뒤에서 부인들이 손뼉을 치며 다음 판을 재촉한다.)',
+    ['사담','(…부인들 쪽은 보지 말자.) 궁곰, 실 좀 빌릴 수 있어?'],
+    ['궁곰','실? 부인들 앞에서 한 판 굴려 주면 줄게. 흥 좀 돋워 줘!'],
+    ...rollLines(f),
+    {who:'궁곰',q:'벌칙 할래, 아니면 벌주 한 잔으로 넘어갈래?',opts:[
+      ['벌칙을 한다',()=>giveThread([f[2],f[3],'(부인들 쪽에서 웃음이 터졌다. 사담은 고개를 돌렸다.)'])],
+      ['벌주를 마신다',()=>{S.dizzy=10000;giveThread([['사담','(꿀꺽…) …세상이 빙글빙글 돈다.'],['궁곰','하하, 사담 술 약한 거 또 까먹었다! 한동안 똑바로 못 걷겠는걸?']])}]
+    ]}
+  ])}
+  if(!S.nori){const f=rollFace();return reward([
+    ['궁곰','부인들께서 한 판 더 보고 싶으시대! 이번엔 여부인께서 상을 거셨어.'],
+    ['사담','…굴리기만 하면 되는 거지.'],
+    ...rollLines(f),f[2],f[3],
+    '(부인들 쪽에서 깔깔 웃음이 터진다. 사담은 끝까지 그쪽을 보지 않았다.)',
+    ['궁곰','(부인들께 다녀와서) 자, 매듭 단추. 여부인 상이야. 끈을 꼬아 만든 거래.'],
+    ['궁곰','네가 직접 받으러 갔다간 또 붙잡혀서 성가셔질 테니까, 내가 받아 왔어.'],
+    ['궁곰','…괜찮지? 너 부인들 근처만 가면 얼굴이 하얗게 굳잖아.'],
+    ['사담','…응. 고마워, 궁곰.']
+  ],'nori','매듭 단추를 얻었다!')}
+  const f=rollFace();
+  return say([['궁곰','부인들께서 또 보고 싶으시대. 한 판만 더!'],...rollLines(f),f[2],f[3],'(부인들이 깔깔 웃는다. 궁곰은 신이 나서 절을 한다.)']);
+}
+const PARTS=['어깨 너비','소매 길이','옷 기장'];
+let chatI=0;
+const YCHAT=[
+ [['열','사담, 글 배우러 언제 올 거야? 네 이름 쓰는 것부터 알려 준다니까.'],['사담','…나중에.'],['열','맨날 나중에래.']],
+ [['열','어릴 때 기억나? 둘이 운루 지붕에 올라갔다가 운장 어르신한테 엄청 혼났던 거.'],['사담','네가 먼저 올라가자고 했잖아.'],['열','그랬나? 하하. 그때 지붕에서 본 달도 오늘만큼 밝았는데.']],
+ [['열','사담, 손끝이 빨개. 또 어디 찔렸어?'],['사담','…아니. 그냥 추워서.'],['열','그래? …그럼 그런 걸로 해.']],
+ [['열','궁곰은 또 부인들 비위 맞추느라 정신없네.'],['사담','…고생이지.'],['열','그래도 저 녀석 덕에 운루가 덜 쓸쓸해.']],
+ [['열','오늘 운장 어르신, 또 2층만 올려다보시더라.'],['사담','…그런 밤이 있지.'],['열','응. 다들 그런 밤이 있나 봐.']],
+ [['열','사담, 너 요즘 밤마다 어디 가?'],['사담','…바람 쐬러.'],['열','바람이 참 바쁜가 보다. 하하, 안 물어볼게.']]
+];
+const nextChat=()=>YCHAT[chatI++%YCHAT.length];
+function measure(){
+  const dx=P.x-npcs[0].x,dy=P.y-npcs[0].y;
+  const toP=dx>0?'r':dx<0?'l':dy>0?'d':'u';
+  if(yf===toP){yt=500;return say(['(자를 꺼내려는 순간, 열과 눈이 마주쳤다! 사담은 자를 등 뒤로 숨겼다.)',...nextChat(),'(…등을 돌릴 때를 다시 노려 보자.)'])}
+  const p=PARTS[S.measure];S.measure++;hud();
+  const lines=['(살금살금… 열이 등을 돌린 틈에 대나무 자로 '+p+'를 쟀다.)','◆ 치수 '+S.measure+'/3'];
+  if(S.measure===3)lines.push(['열','(하품) …오늘따라 누가 자꾸 뒤에서 서성이네. 바람인가.'],['사담','(…들킨 건 아니겠지.)']);
+  say(lines,afterGain);
+}
+function storeroom(){
+  if(S.sewn)return say(['운루의 창고 문이다.']);
+  if(S.silk)return say(['창고 문은 다시 단단히 잠가 두었다.']);
+  if(!S.key)return say(['운루의 창고다. 단단히 잠겨 있다.',['사담','(운장 어르신께 여쭤 봐야겠다.)']]);
+  const wrong=()=>say(['…이건 아닌 것 같다.',['사담','(손끝이 차고, 등불에 비추면 푸르게… 다시 골라 보자.)']]);
+  const right=()=>reward(['조심스레 두루마리를 펼치자, 달빛 같은 결이 흘렀다.'],'silk','달빛 비단을 얻었다!');
+  const o=[['등불에 비추니 붉게 타오르는, 따뜻한 비단',wrong],['등불에 비추니 푸르스름하게 빛나는, 차가운 비단',right],['손끝이 까슬까슬한, 누런 삼베',wrong]].sort(()=>Math.random()-.5);
+  say(['열쇠로 창고 문을 열었다. 비단 두루마리마다 이름표가 붙어 있다.',['사담','(…글자는 읽을 수 없다. 운장 어르신 말씀을 떠올려 보자.)'],{q:'어느 비단을 가져갈까?',opts:o}]);
+}
+function talk(n){
+  const id=n.id,look=S.sewn&&S.yeolGone;
+  if(id==='yeol'){
+    if(S.sewn){card('N16. 너에게 가는 길');return say([
+      '가운데 계단 꼭대기, 두 둥근 창 사이로 달빛이 쏟아지는 곳. 열이 그 앞에 서 있었다.',
+      '(사담은 옷을 품에 꼭 안은 채 마지막 계단을 올랐다.)',
+      ['사담','열.'],
+      ['열','…사담. 여기까지 올라왔네.'],
+      ['열','달 보고 있었어. 어릴 때 생각이 나서.'],
+      ['열','처음 운루에 왔을 때, 밤마다 무서워서 잠도 못 잤잖아. 그때마다 네가 옆에 있었지.'],
+      ['사담','…너도 내 옆에 있었고.'],
+      ['열','응. 그래서 버텼어. 혼자였으면 못 했을 거야.'],
+      '(사담은 품에 안은 옷을 내밀려다… 손을 멈췄다.)',
+      ['사담','(…지금은 아니야. 아직은.)'],
+      ['열','사담? 할 말 있어?'],
+      ['사담','…아니. 그냥, 달 보러 왔어.'],
+      ['열','그래. 그럼 같이 보자.'],
+      '(한동안 바람 소리만 들렸다.)',
+      ['사담','열아, 우리 유람이나 갈까? 그때처럼.'],
+      ['사담','금강산 같은 곳.'],
+      ['열','야, 금강산이 뭐냐?'],
+      ['열','저기 저 앞산도 못 넘고 붙잡힐 걸?'],
+      ['사담','그렇겠지?'],
+      ['열','그래도 가고 싶어?'],
+      ['사담','응.'],
+      ['열','그래, 그럼.'],
+      ['사담','…열아.'],
+      ['사담','나 내일 글 좀 가르쳐 줘.'],
+      '(옷은 끝내 사담의 품 안에 남았다. 두 사람은 한참 동안 말없이 같은 달을 올려다보았다.)'
+    ],()=>{S.ending=1;S.et=0;setTimeout(()=>{$('end').hidden=false},2600)})}
+    if(!S.yeolTalk){S.yeolTalk=1;card('N3. 너의 뱃속까지');return say([
+      ['열','사담, 아직 안 자? 등불이 다 꺼져 가는데.'],
+      ['사담','(열에게 줄 옷을 몰래 짓고 있다는 건… 아무도 몰라야 한다.)'],
+      ['사담','잠이 안 와서. 바람 좀 쐬려고.'],
+      ['열','…담아, 너 그거 모르지?'],
+      ['사담','…뭘.'],
+      ['열','너 거짓말할 때마다 귀 끝부터 목까지 새빨개져. 지금처럼.'],
+      ['사담','…추워서 그래.'],
+      ['열','그래, 추워서.'],
+      '(열은 사담의 소매 끝에 묻은 실밥을 못 본 척하고, 달을 올려다본다.)'
+    ])}
+    if(S.ruler&&S.measure<3)return measure();
+    if(S.measure>=3){const L=[
+      ['(사담이 품에 숨긴 것을 보고도, 열은 모른 척 고개를 돌린다.)',['열','오늘 달 밝다. …난 달만 보고 있을 거야.']],
+      [['열','사담, 아까부터 내 뒤에서 뭐 했어?'],['사담','…아무것도.'],['열','그래. 아무것도 안 한 걸로 할게.']],
+      [['열','이상하지. 오늘 밤은 괜히 기분이 좋아.'],['사담','…왜?'],['열','글쎄. 네가 계속 근처에 있어서 그런가.']]
+    ];return say(L[chatI++%L.length])}
+    return say(nextChat());
+  }
+  if(id==='unjang'){
+    if(look)return say([['사담','어르신, 혹시 열을 보셨습니까?'],['운장','높은 데로 올라가더구나. 그 아이는 마음이 무거우면 늘 달 가까이 가지.'],['운장','…마마께서 그 뒷모습을 계속 보고 계시더구나. 나는 또 마마의 뒷모습을 보고 있었고.']]);
+    if(S.silk)return say([['운장','바느질은 마음이 급하면 땀이 비뚤어지는 법이다. 천천히 하거라.'],'(운장은 왼쪽 2층, 진성여왕이 선 곳을 한참 올려다본다.)',['운장','…마마께서는 오늘 밤도 열만 기다리시는구나.'],['운장','바라보는 마음이 닿지 않는 건… 풍월이나 운루 주인이나 매한가지지.']]);
+    if(S.key)return say([['운장','비단은 찾았느냐? 손끝이 차고, 등불에 비추면 푸르게 빛나는 것이다.'],['운장','창고는 오른쪽 집, 불 켜진 문이다.']]);
+    return reward([
+      ['운장','사담이로구나. 이 늦은 밤에 무엇을 그리 찾아다니느냐.'],
+      ['운장','운루에 오래 있다 보면 사람 눈을 읽게 되지. 지금 네 눈은… 숨기는 것이 있는 눈이구나.'],
+      ['사담','…옷소매가 해져서요. 창고에 남는 비단이 있으면 덧대려고 합니다.'],
+      ['운장','그리 둘러대겠다면 그리 알마. 창고 열쇠를 주마. 오른쪽 집, 불 켜진 문이다.'],
+      ['운장','달빛을 머금었다는 비단이 있을 게다. 손끝이 차고, 등불에 비추면 푸르게 빛나지. 이름표가 붙어 있으니 찾기 어렵지 않을 게다.'],
+      ['사담','(…이름표. 나는 글을 못 읽는데.)']
+    ],'key','창고 열쇠를 받았다!');
+  }
+  if(id==='gunggom')return gunggom();
+  if(id==='jin'||id==='yeo')return say(GAZE[Math.random()*GAZE.length|0],stepBack);
+  if(id==='jinseong'){
+    if(look)return say([['진성여왕','열이 올라가는 걸 보았다.'],['진성여왕','…짐에게는 들르지 않더구나.'],'(사담은 대답하지 못했다.)']);
+    if(!S.jinseong){S.jinseong=1;return say([
+      '(진성여왕은 난간에 기대어 아래를 내려다보고 있다.)',
+      ['진성여왕','열은 아직 저기 있느냐.'],
+      ['사담','…예, 마마.'],
+      ['진성여왕','그래. 그럼 됐다.'],
+      '(진성여왕은 그 뒤로도 한참 동안 아래를 내려다보았다.)'
+    ])}
+    return say([['진성여왕','오늘 밤은 바람이 차구나.'],['진성여왕','…열에게 옷 단단히 여미라 일러 두거라. 짐이 했다는 말은 하지 말고.']]);
+  }
+}
+/* 바느질 미니게임 */
+function startMini(){S.mini={n:0,pos:0,dir:1,v:.06,z0:40,zw:20,msg:''};$('mini').hidden=false;stack=[];miniUI()}
+function miniUI(){
+  const m=S.mini;if(!m)return;
+  $('miniT').textContent=m.msg||('한 땀씩 꿰매자 · '+m.n+'/5');
+  $('zone').style.left=m.z0+'%';$('zone').style.width=m.zw+'%';$('mk').style.left=m.pos+'%';
+}
+function hitMini(){
+  const m=S.mini;if(!m)return;
+  if(m.pos>=m.z0-1&&m.pos<=m.z0+m.zw+1){
+    m.n++;m.msg='';m.zw=Math.max(10,m.zw-2.5);m.v*=1.13;m.z0=5+Math.random()*(90-m.zw);
+    if(m.n>=5){S.mini=null;$('mini').hidden=true;return finishSew()}
+  }else{m.msg='앗, 바늘에 찔렸다… 다시!';setTimeout(()=>{if(S.mini)S.mini.msg=''},900)}
+  miniUI();
+}
+function finishSew(){
+  
+  say([
+    ['사담','(어깨는 조금 넉넉하게. 열은 팔을 크게 쓰니까.)'],
+    ['사담','(안감에 열의 이름을 수놓고 싶은데… 나는 글을 모른다.)'],
+    '대신 안감 한쪽에, 작은 달 하나를 수놓았다.',
+    '마지막으로 앞섶에 매듭 단추를 단다.',
+    ['사담','(…화려한 장식은 열한테 안 어울려. 이렇게 소박한 게 딱이야.)'],
+    '◆ 열에게 줄 옷이 완성되었다!',
+    '(마지막 매듭을 짓고 고개를 들었다. 어느새 등불이 몇 개 꺼져 있다.)',
+    '(…단상 위에 서 있던 열이 보이지 않는다.)',
+    ['사담','(바느질하는 사이에 어디 간 거지? …찾아보자.)']
+  ],()=>{S.sewn=1;S.yeolGone=1;yeolUpstairs();hud()});
+}
+/* ---------- 배경 살펴보기 ---------- */
+const rnd=a=>a[Math.random()*a.length|0];
+const AMB={
+ all:['달이 밝다.','바람이 차다.','어디선가 부인들 웃음소리가 들려온다.','등불 그림자가 길게 늘어진다.','멀리서 밤새 우는 소리가 들린다.','밤이 깊어 간다.'],
+ moon:['둥근 창 한가운데 보름달이 걸려 있다.','보름달이 유난히 크고 밝다.','달빛이 창을 넘어 쏟아진다.'],
+ win:['창살 사이로 분홍빛 불빛이 번진다.','둥근 창 너머로 밤하늘이 보인다.','오래된 나무 벽에서 은은한 향이 난다.'],
+ B:['대나무 잎이 바람에 서걱인다.','대나무 그림자가 바닥에서 흔들린다.'],
+ E:['마루 끝 난간이다. 그 너머는 깜깜하다.','난간에 손을 대니 나무가 차갑다.'],
+ s:['계단 한 칸이 삐걱인다.','계단 위로 달빛이 비스듬히 내려앉는다.'],
+ F:['창살 사이로 주황빛이 새어 나온다.','단 아래 그늘이 깊다.'],
+ P:['열이 늘 서는 단상이다.','단상 위에 달빛이 고여 있다.'],
+ '.':['바닥에 달빛이 얼룩져 있다.','발소리가 나지 않게, 조심조심.'],
+ u:['2층 단이다. 운루가 한눈에 내려다보인다.'],
+ K:['창고 벽 너머로 희미한 불빛이 비친다.'],
+ L:['등불이 바람에 조용히 흔들린다.','등불 심지가 타닥, 소리를 낸다.']
+};
+const SPOTS=[[1,5],[1,4],[11,4],[0,7],[14,6],[4,9],[6,9]];
+function ambient(c,tx,ty){
+  if(S.spool&&S.spot&&S.spot[0]===tx&&S.spot[1]===ty){
+    S.spool=0;S.spot=null;
+    return reward(['(…찾았다! 쪽빛 실이 감긴 실패가 굴러와 있었다.)',['사담','(궁곰, 대체 어떻게 춤을 췄길래 여기까지…)']],'thread','쪽빛 실과 바늘을 얻었다!');
+  }
+  let pool=AMB[c]||AMB.all;
+  if(c==='W')pool=(ty<=2&&tx>=10&&tx<=13)?AMB.moon:AMB.win;
+  const line=Math.random()<.35?rnd(AMB.all):rnd(pool);
+  const lines=[line];
+  if(S.spool&&S.spot&&Math.abs(S.spot[0]-P.x)+Math.abs(S.spot[1]-P.y)<=2)lines.push(['사담','(…이 근처에서 뭔가 반짝인 것 같은데.)']);
+  say(lines);
+}
+/* ---------- 재단 미니게임 ---------- */
+const ARW={u:'↑',d:'↓',l:'←',r:'→'};
+function startCut(){
+  const seq=Array.from({length:5},()=>rnd(['u','d','l','r']));
+  S.cut={seq,i:0,show:true};$('cut').hidden=false;stack=[];cutUI('본을 외워 두자');
+  clearTimeout(S._ct);S._ct=setTimeout(()=>{if(S.cut){S.cut.show=false;cutUI('외운 순서대로 가위질!')}},2600);
+}
+function cutUI(msg){
+  const c=S.cut;if(!c)return;
+  $('cutT').textContent=msg;
+  $('cutSeq').textContent=c.seq.map((d,i)=>c.show||i<c.i?ARW[d]:'?').join(' ');
+}
+function cutKey(d){
+  const c=S.cut;if(!c||c.show)return;
+  if(c.seq[c.i]===d){c.i++;cutUI('외운 순서대로 가위질! '+c.i+'/5');if(c.i>=5){S.cut=null;$('cut').hidden=true;
+    say(['비단을 본대로 반듯하게 잘라 냈다.','이제 쪽빛 실을 바늘에 꿴다.',['사담','(…천천히, 한 땀씩.)']],startMini)}}
+  else{c.i=0;c.show=true;cutUI('앗, 가위가 미끄러졌다… 다시 외워 보자');clearTimeout(S._ct);S._ct=setTimeout(()=>{if(S.cut){S.cut.show=false;cutUI('외운 순서대로 가위질!')}},2600)}
+}
+let cageI=0;
+function cage(){
+  card('N10. 너의 이유');
+  if(S.sewn&&S.yeolGone)return say(['(새장 속 새가 유난히 크게 운다.)',['진성여왕','…또 운다.'],['진성여왕','오늘은 열이 오지 않으려나 보구나. 너도 그걸 아는 게냐.']]);
+  const L=[
+    ['(진성여왕 왼편 새장 속 작은 새가 쉬지 않고 지저귄다.)',['진성여왕','또 우는구나. 배가 고픈 게냐, 목이 마른 게냐.'],['진성여왕','어찌 이리 종일 우는지… 열이 다녀가면 그제야 조용해지면서.']],
+    ['(새가 새장 창살을 콕콕 쫀다.)',['진성여왕','먹이도 주고 물도 줬는데, 무엇이 그리 서러워 우느냐.'],['진성여왕','…열이 오면 얌전해지는 것이, 이상한 새로구나.']],
+    ['(새가 고개를 갸웃하며 아래 단상 쪽을 내려다본다.)',['진성여왕','거기 아무리 봐도 소용없다. 부르지 않으면 오지 않는 아이니.']]
+  ];
+  say(L[cageI++%L.length]);
+}
+function table(){
+  if(S.sewn)return say(['바늘과 실을 가지런히 정리해 두었다.',['사담','(열은 어디 있을까. 누구한테 물어볼까?)']]);
+  if(!S.ruler)return say(['사담의 바느질 상이다.',['사담','(옷을 지으려면 먼저 열의 치수부터 재야 해.)'],['사담','(…대놓고 재면 들키겠지. 열이 등을 돌렸을 때 몰래 재자.)']],()=>{S.ruler=1;hud();say(['◆ 대나무 자를 챙겼다!'])});
+  const miss=[S.measure<3&&'치수',!S.silk&&'비단',!S.thread&&'실',!S.nori&&'매듭 단추'].filter(Boolean);
+  if(miss.length)return say(['사담의 바느질 상이다.','아직 '+miss.join(', ')+'이(가) 필요하다.']);
+  say(['달빛 비단을 펼치고, 잰 치수대로 본을 뜬다.',['사담','(…재단부터. 가위질 순서를 잘 외워 두자.)']],startCut);
+}
+function target(){const[dx,dy]=V[P.dir];return[P.x+dx,P.y+dy]}
+function action(){
+  if(!S.started||S.ending)return;
+  if(S.mini)return hitMini();
+  if(S.cut)return;
+  if(dlgOpen())return advance();
+  if(P.mv)return;
+  const[tx,ty]=target();
+  const n=npcs.find(n=>!n.hidden&&n.x===tx&&n.y===ty);
+  if(n)return talk(n);
+  const c=MAP[ty]&&MAP[ty][tx];
+  if(c==='X')return table();
+  if(c==='C')return cage();
+  if(c==='J')return gunggom();
+  if(c==='K'&&tx===12&&ty===5)return storeroom();
+  if(c)return ambient(c,tx,ty);
+}
+
+/* ---------- input ---------- */
+let stack=[];
+const press=d=>{if(S&&S.cut&&!dlgOpen()){cutKey(d);return}if(dlgOpen()&&moveSel(d))return;stack=stack.filter(x=>x!==d);stack.push(d)};
+const rel=d=>{stack=stack.filter(x=>x!==d)};
+const DIRS={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'};
+addEventListener('keydown',e=>{
+  const d=DIRS[e.key];
+  if(d){e.preventDefault();if(!e.repeat||!opts)press(d)}
+  else if(e.key===' '){if(!e.repeat&&S.started){e.preventDefault();action()}}
+});
+addEventListener('keyup',e=>{const d=DIRS[e.key];if(d)rel(d)});
+addEventListener('blur',()=>{stack=[]});
+/* 방향 패드: 손가락을 떼지 않고 미끄러뜨려도 방향이 바뀐다 */
+const dp=$('dp');let padDir=null;
+function padAt(e){
+  const el=document.elementFromPoint(e.clientX,e.clientY),d=el&&el.dataset?el.dataset.d||null:null;
+  if(d===padDir)return;
+  if(padDir)rel(padDir);padDir=d;if(d)press(d);
+  dp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+}
+function padEnd(){if(padDir)rel(padDir);padDir=null;dp.querySelectorAll('button').forEach(b=>b.classList.remove('on'))}
+dp.addEventListener('pointerdown',e=>{e.preventDefault();try{dp.setPointerCapture(e.pointerId)}catch(_){}padAt(e)});
+dp.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')padAt(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>dp.addEventListener(t,padEnd));
+dp.addEventListener('contextmenu',e=>e.preventDefault());
+$('A').addEventListener('pointerdown',e=>{e.preventDefault();action()});
+C.addEventListener('pointerdown',e=>{e.preventDefault();if(S.started)action()});
+$('mini').addEventListener('pointerdown',e=>{e.preventDefault();hitMini()});
+
+function begin(){
+  S.started=1;$('title').hidden=true;$('end').hidden=true;$('hud').hidden=false;
+  card('N4. 운루곡');
+  say(['신라, 바람과 달의 주인들이 머무는 곳 — 운루.',['사담','(열에게 꼭 맞는 옷 한 벌을 지어 주고 싶다. 아무 날도 아닌 날에, 그냥.)'],['사담','(무엇에 쓰는지는 아무에게도 말하지 말자. 특히 열한테는.)'],['사담','(그리고… 부인들 곁에는 가까이 가지 말자.)'],'▸ 화면 왼쪽 위에 지금 할 일이 표시된다.']);
+}
+$('start').addEventListener('click',begin);
+$('again').addEventListener('click',()=>{reset();dlg.hidden=true;$('mini').hidden=true;begin()});
+
+/* ---------- update ---------- */
+const blocked=(x,y)=>x<0||y<0||x>=W||y>=H||solid(MAP[y][x])||npcs.some(n=>!n.hidden&&n.x===x&&n.y===y);
+const FLIP={l:'r',r:'l',u:'d',d:'u'};
+function update(dt){
+  if(P.mv){P.mv.t+=dt/160;if(P.mv.t>=1){P.x=P.mv.tx;P.y=P.mv.ty;P.mv=null;afterStep()}}
+  if(S.dizzy>0){S.dizzy-=dt;if(S.dizzy<=0){S.dizzy=0;hud()}}
+  if(!P.mv&&S.started&&!S.ending&&!dlgOpen()&&!S.mini&&!S.cut){
+    let d=stack[stack.length-1];
+    if(d){if(S.dizzy>0)d=FLIP[d];P.dir=d;const nx=P.x+V[d][0],ny=P.y+V[d][1];if(!blocked(nx,ny))P.mv={tx:nx,ty:ny,t:0};else if(npcs.some(n=>(n.id==='jin'||n.id==='yeo')&&n.x===nx&&n.y===ny)){afterStep.bump=1;afterStep()}}
+  }
+  if(!S.sewn&&S.started){yt-=dt;if(yt<=0){const o=['u','d','l','r'].filter(x=>x!==yf);yf=o[Math.random()*3|0];yt=1300+Math.random()*1500}}
+  if(S.mini){const m=S.mini;m.pos+=m.dir*m.v*dt;if(m.pos>=100){m.pos=100;m.dir=-1}if(m.pos<=0){m.pos=0;m.dir=1}miniUI()}
+  if(dlgOpen()){
+    if(typing){shown+=dt/38;if(shown>=full.length)lineDone()}
+    txt.textContent=full.slice(0,shown|0);
+  }
+}
+
+/* ---------- backdrop (무대 세트 사진의 배치를 따라 그려 두고 재사용) ---------- */
+const BG=document.createElement('canvas');BG.width=240;BG.height=64;
+(function(){
+  const b=BG.getContext('2d');
+  const R=(c,x,y,w,h)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
+  const disc=(cx,cy,rad,fn)=>{for(let y=cy-rad;y<=cy+rad;y++)for(let x=cx-rad;x<=cx+rad;x++){if(Math.hypot(x-cx,y-cy)<=rad)R(fn(y),x,y,1,1)}};
+  const ring=(cx,cy,rad,th,c)=>{for(let y=cy-rad;y<=cy+rad;y++)for(let x=cx-rad;x<=cx+rad;x++){const d=Math.hypot(x-cx,y-cy);if(d<=rad&&d>rad-th)R(c,x,y,1,1)}};
+  const win=(x,y,w,h,top,bot)=>{
+    R(top,x,y,w,h>>1);R(bot,x,y+(h>>1),w,h-(h>>1));
+    R('#2a1f6e',x-1,y-1,w+2,1);R('#2a1f6e',x-1,y+h,w+2,1);R('#2a1f6e',x-1,y,1,h);R('#2a1f6e',x+w,y,1,h);
+    const vx=x+(w/3|0);R('#2a1f6e',vx,y,1,h>>1);R('#2a1f6e',vx,y+(h>>1),w-(w/3|0),1);
+    R('#2a1f6e',x+w-3,y+(h>>1),1,h-(h>>1));R('#2a1f6e',vx-2,y+(h>>1)-2,2,2);R('#2a1f6e',x+w-5,y+h-3,2,2);
+  };
+  R('#1d1a5c',0,0,240,64);
+  for(let x=0;x<240;x+=12)R('#18154e',x,0,1,64);
+  for(let i=0;i<140;i++){const k=hs(i,3);R('#232070',k%240,(k>>8)%64,1+(k>>16)%4,1)}
+  /* 왼쪽: 위 창 + 처마 + 아래 어두운 휘장 */
+  R('#141146',30,27,50,37);for(let x=32;x<80;x+=5)R('#191652',x,27,1,37);
+  win(57,6,33,16,'#f39ac0','#ffb08a');
+  R('#120f3c',48,23,60,2);R('#120f3c',46,21,3,2);R('#120f3c',107,21,3,2);R('#120f3c',62,25,44,1);
+  /* 가운데 큰 둥근 창 */
+  disc(124,40,30,y=>y<40?'#25226c':'#211e64');
+  ring(124,40,30,3,'#3f3ea2');ring(124,40,26,1,'#2b2878');
+  win(102,34,21,22,'#ffa58f','#ff8f7a');
+  win(132,12,9,28,'#f59cc6','#ffa7a0');
+  /* 오른쪽 둥근 창 + 대나무 */
+  disc(188,36,26,y=>y<28?'#5a5fd8':y<44?'#4e53cc':'#4448bd');
+  ring(188,36,26,3,'#3f3ea2');
+  disc(198,26,4,()=> '#fff3d2');disc(198,26,3,y=>y<26?'#fff8e4':'#fff3d2');R('#efe0b6',196,26,1,1);R('#efe0b6',199,27,1,1);
+  R('#17324a',206,8,2,40);for(let i=0;i<9;i++){const k=hs(i,5);R('#1d4256',200+(k%10),10+i*4,5,1)}
+  R('#100d36',0,0,240,3);
+  R('#183246',229,2,2,62);for(let i=0;i<16;i++){const k=hs(i,9);R('#1d4256',224+(k%12),(6+i*3.6)|0,5,1)}
+  R('#183246',3,6,2,58);for(let i=0;i<10;i++){const k=hs(i,11);R('#1d4256',k%9,14+i*4,5,1)}
+  R('rgba(0,0,0,.3)',0,60,240,4);
+})();
+
+/* ---------- draw ---------- */
+function glow(x,y,rad,col){
+  const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);
+}
+function floor(X,Y,k,t){
+  r('#2b3790',X,Y,T,T);
+  for(let i=3;i<T;i+=4)r('#25307f',X,Y+i,T,1);
+  r('#323fa0',X+(k%10),Y+((k>>4)%4)*4+1,5,1);
+  const a=.12+.12*Math.sin(t/1400+(k%7));
+  g.fillStyle='rgba(120,215,255,'+a.toFixed(3)+')';
+  g.fillRect(X+(k>>6)%12,Y+(k>>10)%12,3,2);g.fillRect(X+(k>>14)%12,Y+(k>>18)%12,2,2);
+}
+function tile(ch,x,y,t){
+  const X=x*T,Y=y*T,k=hs(x,y);
+  if(ch==='C'){
+    tile('u',x,y,t);
+    const hop=((t/320)|0)%2,G='#c99a44';
+    r('#0c0a2a',X+7,Y,1,3);r(G,X+4,Y+3,8,1);r(G,X+3,Y+4,10,1);
+    for(const bx of [3,6,9,12])r(G,X+bx,Y+4,1,9);
+    r('#7a4a2a',X+6,Y+10,5,1);
+    r('#fff2a8',X+6,Y+6+hop,4,3);r('#fff2a8',X+8,Y+5+hop,2,2);r('#ff9a3a',X+10,Y+6+hop,1,1);r('#1a1a1a',X+8,Y+5+hop,1,1);
+    r(G,X+2,Y+13,12,2);
+    if(((t/900)|0)%3!==0){const ny=((t/150)|0)%4;r('#ffffff',X+14,Y+1-ny,1,3);r('#ffffff',X+12,Y+3-ny,2,1)}
+    return;
+  }
+  if(ch==='W')return;
+  if(ch==='E'){
+    r('#0f1138',X,Y,T,T);r('#3a3f8a',X,Y+1,T,2);r('#262b6e',X,Y+12,T,2);
+    for(let i=1;i<T;i+=4)r('#2a2f78',X+i,Y+3,1,9);
+    g.fillStyle='rgba(110,200,255,.08)';g.fillRect(X,Y+3,T,9);return;
+  }
+  if(ch==='B'){
+    r('#100e34',X,Y,T,T);
+    const sx=x===0?6:8;r('#1b3a4c',X+sx,Y,2,T);r('#22495c',X+sx,Y+(k%12),2,1);
+    for(let i=0;i<3;i++){const kk=hs(x*7+i,y);r('#1f4a52',X+(kk%11),Y+(kk>>5)%14,5,1)}
+    return;
+  }
+  floor(X,Y,k,t);
+  if(ch==='P'){
+    r('#3a47ad',X,Y,T,T);
+    for(let i=3;i<T;i+=4)r('#3440a0',X,Y+i,T,1);
+    if(MAP[y-1][x]!=='P')r('#5c6ad2',X,Y,T,1);
+    if(MAP[y][x-1]!=='P')r('#2a338a',X,Y,1,T);
+    if(MAP[y][x+1]!=='P')r('#2a338a',X+T-1,Y,1,T);
+    if(MAP[y+1][x]!=='P'){r('#222a70',X,Y+11,T,5);r('#5c6ad2',X,Y+11,T,1);for(let i=2;i<T;i+=4)r('#6a76d8',X+i,Y+12,1,4)}
+  }
+  if(ch==='s'){
+    for(let i=0;i<4;i++){r('#4a56b8',X+1,Y+i*4,14,2);r('#1f2766',X+1,Y+i*4+2,14,2)}
+    r('#141a52',X,Y,1,T);r('#141a52',X+T-1,Y,1,T);
+  }
+  if(ch==='u'){
+    r('#3d4aae',X,Y,T,T);for(let i=3;i<T;i+=4)r('#3542a2',X,Y+i,T,1);
+    r('rgba(0,0,0,.35)',X,Y,T,2);
+    r('#5c6ad2',X,Y+12,T,1);r('#20276a',X,Y+13,T,3);for(let i=1;i<T;i+=4)r('#6a76d8',X+i,Y+13,1,3);
+    if(!'uC'.includes(MAP[y][x-1]))r('#4a2f22',X,Y+4,2,12);
+    if(!'uC'.includes(MAP[y][x+1]))r('#4a2f22',X+T-2,Y+4,2,12);
+    return;
+  }
+  if(ch==='F'){
+    r('#151a4c',X,Y,T,T);r('rgba(0,0,0,.4)',X,Y,T,3);
+    r('#262c6e',X,Y,1,T);r('#262c6e',X+T-1,Y,1,T);
+    if(x%2===0){r('#ffa58f',X+3,Y+5,10,8);r('#ffbf9a',X+3,Y+5,10,3);r('#3a2a6e',X+7,Y+5,1,8);r('#3a2a6e',X+3,Y+9,10,1);r('#3a2a6e',X+10,Y+9,1,4)}
+    else{for(let i=2;i<T;i+=3)r('#1f2560',X+i,Y+4,1,12)}
+    return;
+  }
+  if(ch==='K'){
+    r('#181c5c',X,Y,T,T);
+    if(y===4){r('#0f1240',X,Y,T,3);for(let i=1;i<T;i+=3)r('#2a307a',X+i,Y+3,1,3)}
+    if(x===12){
+      const top=y===4?7:0,h=y===4?9:13;
+      r('#ffb36b',X+2,Y+top,12,h);if(y===4)r('#ffcf8a',X+2,Y+top,12,3);
+      r('#3a2a6e',X+8,Y+top,1,h);if(y===5){r('#3a2a6e',X+2,Y+4,12,1);r('#3a2a6e',X+4,Y+4,1,9);r('#3a2a6e',X+11,Y,1,4)}else{r('#3a2a6e',X+4,Y+top,1,4)}
+      if(y===5)r('#0f1240',X,Y+13,T,3);
+    }else{
+      for(let i=2;i<T;i+=4)r('#20256a',X+i,Y,1,T);
+      if(y===5){r('#ff9a6a',X+2,Y+3,12,8);r('#3a2a6e',X+2,Y+6,12,1);r('#3a2a6e',X+7,Y+3,1,8);r('#3a2a6e',X+4,Y+6,1,5)}
+    }
+    return;
+  }
+  if(ch==='J'){
+    r('rgba(0,0,0,.3)',X+1,Y+12,14,3);
+    r('#5a3420',X+2,Y+9,2,4);r('#5a3420',X+12,Y+9,2,4);
+    r('#8a5634',X,Y+4,T,6);r('#a86a40',X,Y+4,T,1);
+    r('#e9e2cf',X+2,Y+2,3,3);r('#e9e2cf',X+11,Y+2,3,3);r('#2a2140',X+3,Y+3,1,1);r('#2a2140',X+12,Y+3,1,1);
+    const ro=t-rollAt<700,j=ro?((t/60|0)%3)-1:0,dy=ro?((t/90|0)%2):0;
+    r('#f3dca0',X+6+j,Y+1+dy,4,4);r('#c79a50',X+6+j,Y+4+dy,4,1);r('#2a2140',X+7+j,Y+2+dy,2,1);
+    return;
+  }
+  if(ch==='X'){
+    r('rgba(0,0,0,.3)',X+1,Y+13,14,2);
+    r('#5a3420',X+2,Y+9,2,5);r('#5a3420',X+12,Y+9,2,5);
+    r('#8a5634',X,Y+5,T,5);r('#a86a40',X,Y+5,T,1);
+    if(!S.ruler)r('#e0c27a',X+2,Y+3,12,1);
+    if(S.silk||S.sewn){r(S.sewn?'#efe9ff':'#d8d2ff',X+2,Y+2,8,4);r('#b8b0f0',X+2,Y+5,8,1)}
+    if(S.thread){r('#24357e',X+11,Y+2,3,3);r('#4a62c8',X+11,Y+2,3,1);r('#ffe',X+12,Y+1,1,1)}
+    if(S.nori){r('#2a3f8f',X+5,Y+2,2,2);r('#2a3f8f',X+8,Y+2,2,2);r('#5a72d0',X+5,Y+2,1,1);r('#5a72d0',X+8,Y+2,1,1)}
+    return;
+  }
+  if(ch==='D'){
+    r('#141048',X,Y,T,T);
+    const fl=.9+.1*Math.sin(t/300+x);
+    r('#ffb36b',X+2,Y+1,12,14);r('#ffcf8a',X+2,Y+1,12,5);
+    r('#3a2a6e',X+2,Y+7,12,1);r('#3a2a6e',X+(x===12?9:6),Y+1,1,14);r('#3a2a6e',X+4,Y+10,1,5);
+    g.globalAlpha=1-fl;r('#000',X+2,Y+1,12,14);g.globalAlpha=1;
+    return;
+  }
+  if(ch==='L'){
+    r('rgba(0,0,0,.3)',X+4,Y+14,8,2);
+    r('#3a2a20',X+7,Y+6,2,9);r('#2a1d16',X+4,Y+14,8,1);
+    const f=(Math.sin(t/180+x*3)+1)/2;
+    r(f>.5?'#ffd27a':'#ffc463',X+4,Y,8,7);r('#d0304a',X+4,Y,8,1);r('#d0304a',X+4,Y+6,8,1);r('#fff3c4',X+6,Y+2,4,3);
+  }
+}
+function spr(rows,pal,px,py){
+  for(let j=0;j<rows.length;j++){const row=rows[j];for(let i=0;i<8;i++){const c=row[i];if(c!=='.'&&pal[c]){g.fillStyle=pal[c];g.fillRect(px+i*2,py+j*2,2,2)}}}
+}
+function person(rows,pal,face,px,py){
+  const rr=rows.map(v=>v===null?face:v);
+  r('rgba(0,0,0,.3)',px+3,py+14,10,2);spr(rr,pal,px,py+16-rr.length*2);
+}
+const LIGHTS=[97,143,199];
+function draw(t){
+  g.drawImage(BG,0,0);
+  for(const lx of LIGHTS){r('#cfe8ff',lx-2,0,5,2);r('#8fb8ff',lx-3,2,7,1)}
+  for(let y=3;y<H;y++)for(let x=0;x<W;x++)tile(MAP[y][x],x,y,t);
+  /* hanging lanterns on the wall */
+  const HL=[[8,14],[98,26],[101,40]];
+  for(const[hx,hy]of HL){const f=(Math.sin(t/220+hx)+1)/2;r('#0c0a2a',hx+1,hy-7,1,7);r(f>.5?'#ffd27a':'#ffc463',hx-1,hy,5,6);r('#fff3c4',hx,hy+1,3,3)}
+  /* sprites */
+  let ppx=P.x*T,ppy=P.y*T,step=0;
+  if(P.mv){ppx=(P.x+(P.mv.tx-P.x)*P.mv.t)*T;ppy=(P.y+(P.mv.ty-P.y)*P.mv.t)*T;step=P.mv.t%.5<.25?-1:0}
+  const list=[{y:ppy,f:()=>{person(SADAM,PAL_SADAM,FACE[P.dir],Math.round(ppx),Math.round(ppy)+step);if(S.dizzy>0)for(let i=0;i<3;i++){const a=t/200+i*2.1;r('#ffcf6a',Math.round(ppx+7+Math.cos(a)*6),Math.round(ppy-4+Math.sin(a)*2),2,2)}}}];
+  npcs.forEach(n=>{
+    if(n.hidden)return;
+    const b=((t/650+n.x)|0)%2,px=n.x*T,py=n.y*T+b;
+    const F=n.faces||FACE;let face=F.d;
+    if(S.started&&Math.abs(P.x-n.x)+Math.abs(P.y-n.y)<=2){face=P.x<n.x?F.l:P.x>n.x?F.r:F.d}
+    if(n.id==='yeol'&&!S.sewn&&S.started)face=FACE[yf];
+    list.push({y:py,f:()=>person(n.rows,n.pal,face,px,py)});
+  });
+  list.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  if(S.spool&&S.spot&&((t/220|0)%3)!==2){
+    const sx=S.spot[0]*T+8,sy=S.spot[1]*T+5;r('#fff',sx,sy-2,1,5);r('#fff',sx-2,sy,5,1);r('#9ab0ff',sx,sy,1,1);
+  }
+  /* light: lanterns + stage cones */
+  g.globalCompositeOperation='lighter';
+  for(const[hx,hy]of HL)glow(hx+1,hy+3,18,'rgba(255,170,80,.28)');
+  glow(198,26,12,'rgba(255,240,200,.14)');
+  glow(11*T+8,5*T+3,22,'rgba(255,170,80,.25)');glow(1*T+8,5*T+3,22,'rgba(255,170,80,.25)');glow(11*T+8,8*T+6,20,'rgba(255,190,110,.18)');glow(12*T+8,5*T,24,'rgba(255,160,90,.2)');
+  for(const lx of LIGHTS){
+    g.fillStyle='rgba(70,100,220,.07)';g.beginPath();g.moveTo(lx-3,2);g.lineTo(lx+3,2);g.lineTo(lx+34,160);g.lineTo(lx-34,160);g.closePath();g.fill();
+  }
+  g.globalCompositeOperation='source-over';
+  /* ! bubble */
+  if(S.started&&!S.ending&&!dlgOpen()&&!P.mv){
+    const[tx,ty]=target(),c=MAP[ty]&&MAP[ty][tx];
+    if(npcs.some(n=>!n.hidden&&n.x===tx&&n.y===ty)||c==='X'||c==='J'||c==='L'||c==='C'||(c==='K'&&tx===12&&ty===5)){
+      const bx=tx*T+4,by=ty*T-14+(((t/300)|0)%2);
+      r('#1b1850',bx-1,by-1,11,8);r('#fff',bx,by,9,6);r('#1b1850',bx+2,by+2,1,1);r('#1b1850',bx+4,by+2,1,1);r('#1b1850',bx+6,by+2,1,1);r('#1b1850',bx+3,by+6,3,2);
+    }
+  }
+  /* ending: spotlight */
+  if(S.ending){
+    const a=Math.min(.78,S.et/2200);
+    const cx=(P.x*T+npcs[0].x*T)/2+8,cy=(P.y*T+npcs[0].y*T)/2+8;
+    g.fillStyle='rgba(8,6,30,'+a.toFixed(3)+')';
+    g.beginPath();g.rect(0,0,240,160);g.arc(cx,cy,34,0,Math.PI*2,true);g.fill('evenodd');
+    g.globalCompositeOperation='lighter';glow(cx,cy,40,'rgba(255,220,170,'+(a*.25).toFixed(3)+')');g.globalCompositeOperation='source-over';
+  }
+}
+
+let last=0;
+function frame(ts){
+  const dt=Math.min(50,ts-last||16);last=ts;
+  if(S.ending)S.et+=dt;
+  update(dt);draw(ts);requestAnimationFrame(frame);
+}
+
+/* keep progress across page updates */
+function start(d){
+  reset();
+  if(d&&d.S){
+    Object.assign(S,d.S);S.mini=null;S.cut=null;
+    if(d.P){P.x=d.P.x;P.y=d.P.y;P.dir=d.P.dir}
+    if(S.yeolGone)npcs[0].hidden=true;
+    if(S.sewn)Object.assign(npcs[0],{x:11,y:3,hidden:false});
+    if(S.started){$('title').hidden=true;$('hud').hidden=false}
+    if(S.ending)$('end').hidden=false;
+    hud();
+  }
+  requestAnimationFrame(frame);
+}
+const hot=window.claude?.hot;
+try{hot?.snapshot(()=>({S,P:{x:P.x,y:P.y,dir:P.dir}}))}catch(e){}
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
